@@ -809,7 +809,7 @@
     <h2>Your chair <em>is waiting.</em></h2>
     <p class="lede">Want to see what we have in mind for your hair? Fill this out and it builds a text message to the studio with everything filled in. Press send in your messages app and your request is in.</p>
 
-    <form id="bookForm">
+    <form action="https://formsubmit.co/chadp23@gmail.com" method="POST" id="bookForm">
       <label for="f-name">Your Name</label>
       <input id="f-name" name="name" type="text" autocomplete="name" placeholder="Full name" required />
 
@@ -968,6 +968,7 @@
       'Preferred date: ' + date,
       'Preferred time: ' + prettyTime
     ];
+    sendLeadCopy('Amirror Hair Studio', 'New booking request from Amirror Hair Studio: ' + name, {Name:name, Phone:phone, Service:service, 'Preferred date':date, 'Preferred time':prettyTime});
     var href = 'sms:+17049077227?&body=' + encodeURIComponent(lines.join('\n'));
     var sent = document.getElementById('sent');
     sent.style.display = 'block';
@@ -1024,5 +1025,39 @@
 </script>
 <a class="sig-booknow" href="#offer" aria-label="Book now, jump to the booking section">Book Now <svg class="sig-tab-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 14l7 7 7-7"/></svg></a>
 <a class="sig-backtop" href="#top" aria-label="Back to top"><svg class="sig-tab-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V3"/><path d="M5 10l7-7 7 7"/></svg>Back To Top</a>
+
+<script>
+/* Lead delivery: email copy plus a held backup copy, so a request is
+   never lost if one path has an off day. */
+function sendLeadCopy(site, subject, fields){
+  var backup = new URLSearchParams();
+  backup.append("entry.352002762", site);
+  backup.append("entry.924682937", fields.Name || fields.name || "");
+  backup.append("entry.1775363810", fields.Contact || fields.contact || fields.Phone || fields.phone || fields.Email || fields.email || "");
+  backup.append("entry.455960284", Object.keys(fields).map(function(k){ return k + ": " + fields[k]; }).join("\n"));
+  var held = fetch("https://docs.google.com/forms/d/e/1FAIpQLSdEJhJ0q9ebuDiMkoEMeEXvPfKIYoY_2sV04X8zb50lu_VXyw/formResponse", {method:"POST", mode:"no-cors", keepalive:true, headers:{"Content-Type":"application/x-www-form-urlencoded"}, body:backup.toString()}).then(function(){ return true; }).catch(function(){ return false; });
+  var payload = {};
+  Object.keys(fields).forEach(function(k){ payload[k] = fields[k]; });
+  payload._subject = subject; payload._template = "table"; payload._captcha = "false";
+  var mailed = fetch("https://formsubmit.co/ajax/chadp23@gmail.com", {method:"POST", keepalive:true, headers:{"Content-Type":"application/json","Accept":"application/json"}, body:JSON.stringify(payload)}).then(function(r){ return r.ok; }).catch(function(){ return false; });
+  return Promise.all([held, mailed]).then(function(r){ return r[0] || r[1]; });
+}
+function sendBackupCopy(site, fields){
+  var backup = new URLSearchParams();
+  backup.append("entry.352002762", site);
+  backup.append("entry.924682937", fields.Name || fields.name || "");
+  backup.append("entry.1775363810", fields.Contact || fields.contact || fields.Phone || fields.phone || fields.Email || fields.email || "");
+  backup.append("entry.455960284", Object.keys(fields).map(function(k){ return k + ": " + fields[k]; }).join("\n"));
+  return fetch("https://docs.google.com/forms/d/e/1FAIpQLSdEJhJ0q9ebuDiMkoEMeEXvPfKIYoY_2sV04X8zb50lu_VXyw/formResponse", {method:"POST", mode:"no-cors", keepalive:true, headers:{"Content-Type":"application/x-www-form-urlencoded"}, body:backup.toString()}).then(function(){ return true; }).catch(function(){ return false; });
+}
+</script>
+
+<style>/* audit-dec8-clearance: keep words clear of the fixed side tabs */
+@media (max-width:900px){
+  section{padding-left:54px!important;padding-right:54px!important;box-sizing:border-box!important}
+  .hero{padding-left:54px!important;padding-right:54px!important;box-sizing:border-box!important}
+  .wrap{width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+}
+</style>
 </body>
 </html>
